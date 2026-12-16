@@ -1,11 +1,12 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { Link, useMatch, useNavigate, useSearchParams } from 'react-router';
 import { EXERCISE_BY_ID } from './data/exercises';
-import { currentTranslator, useT } from './i18n';
+import { useT } from './i18n';
 import { MUSCLE_BY_ID } from './data/muscles';
 import type { MuscleId } from './data/schema';
 import { useViewer } from './state/viewer';
-import { Scene } from './three/Scene';
+import { modelUrl } from './three/modelUrl';
 import { BottomSheet, type Snap } from './ui/BottomSheet';
 import { DESKTOP_QUERY, WIDE_QUERY } from './ui/breakpoints';
 import { Footer } from './ui/Footer';
@@ -22,16 +23,30 @@ import { TopBar } from './ui/TopBar';
 import { VIEWS } from './ui/views';
 import { Welcome } from './ui/Welcome';
 
-class ModelErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+const Scene = lazy(() => import('./three/Scene'));
+
+class ModelErrorBoundary extends Component<{ children: ReactNode; model: string }, { failed: boolean }> {
+  componentDidUpdate(previous: Readonly<{ model: string }>) {
+    if (this.state.failed && previous.model !== this.props.model) this.setState({ failed: false });
+  }
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   render() {
     if (!this.state.failed) return this.props.children;
-    const { t } = currentTranslator();
-    return (
-      <div role="alert" className="absolute inset-0 grid place-items-center p-6 text-center">
+    return <ModelFallback />;
+  }
+}
+
+function ModelFallback({ unsupported = false }: { unsupported?: boolean }) {
+  const { t } = useT();
+  const insets = useViewer((s) => s.insets);
+  return (
+    <div role="alert" style={insets} className="absolute grid place-items-center overflow-y-auto p-4 text-center">
+      {unsupported ? (
+        <p>{t('3D requires WebGL 2. You can still browse exercises and muscles.')}</p>
+      ) : (
         <div className="max-w-sm">
           <p className="text-[17px] font-medium">{t('The 3D model didn’t load.')}</p>
           <p className="mt-1 text-[14px] text-fog">{t('Check your connection, then reload the page. If it keeps failing, switch to low detail in the settings.')}</p>
@@ -39,9 +54,25 @@ class ModelErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
             {t('Reload')}
           </button>
         </div>
-      </div>
-    );
+      )}
+    </div>
+  );
+}
+
+function ModelViewer() {
+  const model = useViewer((s) => modelUrl(s.body, s.quality));
+  if (typeof WebGL2RenderingContext === 'undefined' || typeof ResizeObserver === 'undefined') {
+    return <ModelFallback unsupported />;
   }
+  // Start the selected model alongside the renderer chunk.
+  preload(model, { as: 'fetch', crossOrigin: 'anonymous' });
+  return (
+    <ModelErrorBoundary model={model}>
+      <Suspense fallback={<LoadingScreen />}>
+        <Scene url={model} />
+      </Suspense>
+    </ModelErrorBoundary>
+  );
 }
 
 /**
@@ -54,9 +85,10 @@ function useRouteState() {
   const exerciseMatch = useMatch('/exercise/:exerciseId');
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const exercise = exerciseMatch ? EXERCISE_BY_ID[exerciseMatch.params.exerciseId ?? ''] : undefined;
+  const id = exerciseMatch?.params.exerciseId;
+  const exercise = id && Object.hasOwn(EXERCISE_BY_ID, id) ? EXERCISE_BY_ID[id] : undefined;
   const rawMuscle = muscleMatch?.params.muscleId ?? (exercise ? params.get('m') : null);
-  const muscle = rawMuscle && rawMuscle in MUSCLE_BY_ID ? (rawMuscle as MuscleId) : null;
+  const muscle = rawMuscle && Object.hasOwn(MUSCLE_BY_ID, rawMuscle) ? (rawMuscle as MuscleId) : null;
   const invalid = (muscleMatch && !muscle) || (exerciseMatch && !exercise);
 
   useEffect(() => {
@@ -88,7 +120,7 @@ function useRouteState() {
   return { exercise: exercise ?? null, muscle, name };
 }
 
-function useShortcuts() {
+function useShortcuts(openLibrary: () => void) {
   const navigate = useNavigate();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,24 +131,29 @@ function useShortcuts() {
       else if (e.key === 'Escape') navigate('/');
       else if (e.key === '/') {
         e.preventDefault();
-        (document.getElementById('exercise-search') ?? document.getElementById('muscle-search'))?.focus();
+        openLibrary();
+        requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus());
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  }, [navigate, openLibrary]);
 }
 
 export default function App() {
   const { t } = useT();
   const { exercise, muscle, name } = useRouteState();
-  useShortcuts();
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const wide = useMediaQuery(WIDE_QUERY);
   const [railOpen, setRailOpen] = useState(false);
+  const navigate = useNavigate();
+  useShortcuts(useCallback(() => {
+    if (desktop) setRailOpen(true);
+    else if (exercise || muscle) navigate('/');
+  }, [desktop, exercise, muscle, navigate]));
   const railVisible = desktop && (wide || railOpen);
   const { height: vh } = useWindowSize();
-  const [sheetCover, setSheetCover] = useState(SHEET_PEEK_BROWSE);
+  const [sheetCover, setSheetCover] = useState(() => exercise || muscle ? Math.round(vh * 0.52) : SHEET_PEEK_BROWSE);
   // A fully open sheet hides the body anyway; frame as if it were half open.
   const track = useInsetTracking(desktop ? 0 : Math.min(sheetCover, vh / 2));
   const insets = useViewer((s) => s.insets);
@@ -133,6 +170,7 @@ export default function App() {
     requestSheet('half');
   }, [routeKey, requestSheet]);
 
+  const pageKey = exercise?.id ?? muscle ?? 'home';
   const detail = exercise ? (
     <ExercisePanel exercise={exercise} focus={muscle} titleHidden={!desktop} />
   ) : muscle ? (
@@ -141,15 +179,14 @@ export default function App() {
   const rightPanel = detail ?? <Welcome onBrowse={() => setRailOpen(true)} />;
 
   return (
-    <div
+    <main aria-label={t('Explore the body')}
       className="relative h-full w-full overflow-clip"
       style={{
         background: 'radial-gradient(ellipse 55% 65% at 50% 42%, var(--stage-1) 0%, var(--stage-2) 48%, var(--color-vitrine) 78%)',
       }}
     >
-      <ModelErrorBoundary>
-        <Scene />
-      </ModelErrorBoundary>
+      {!desktop && !detail && <h1 className="sr-only">{t('Exercise and muscle library')}</h1>}
+      <ModelViewer />
       <TopBar ref={track('top')}>
         {!desktop && exercise && <Legend compact className="glass pointer-events-auto rounded-pill px-3 py-1.5" />}
       </TopBar>
@@ -159,7 +196,7 @@ export default function App() {
           type="button"
           onClick={() => setRailOpen((o) => !o)}
           aria-expanded={railOpen}
-          aria-controls="library-rail"
+          aria-controls={railVisible ? 'library-rail' : undefined}
           className="pill glass absolute left-6 top-16 z-20"
         >
           {railOpen ? t('Hide list') : t('Browse')}
@@ -178,8 +215,9 @@ export default function App() {
         </aside>
       )}
 
-      {desktop && (
+      {desktop && (wide || !railOpen) && (
         <aside
+          key={pageKey}
           ref={track('right')}
           aria-label={exercise ? t('Exercise details') : muscle ? t('Muscle details') : t('Getting started')}
           className="glass absolute bottom-4 right-6 top-16 z-20 overflow-y-auto p-5"
@@ -206,6 +244,7 @@ export default function App() {
 
       {!desktop && (
         <BottomSheet
+          pageKey={pageKey}
           peek={detail ? SHEET_PEEK_DETAIL : SHEET_PEEK_BROWSE}
           request={sheetRequest}
           onCoverChange={setSheetCover}
@@ -216,12 +255,12 @@ export default function App() {
                   <span aria-hidden>‹</span>
                   {t('nav::Back')}
                 </Link>
-                <p className="min-w-0 flex-1 truncate text-[16px] font-semibold">{name}</p>
+                <p className="min-w-0 flex-1 wrap-anywhere text-[16px] leading-tight font-semibold">{name}</p>
               </div>
             )
           }
         >
-          {detail ?? <Library inSheet intro={<Welcome compact />} onSearchFocus={() => requestSheet('full')} />}
+          {detail ?? <Library inSheet intro={<Welcome compact onBrowse={() => requestSheet('full')} />} onSearchFocus={() => requestSheet('full')} />}
           <Footer className="mt-6 border-t border-hairline pt-3" />
         </BottomSheet>
       )}
@@ -229,7 +268,6 @@ export default function App() {
       {/* Hidden while the sheet covers most of the screen. */}
       {!desktop && sheetCover < vh * 0.7 && <MobileViewControls bottom={sheetCover + 12} />}
 
-      <LoadingScreen />
-    </div>
+    </main>
   );
 }

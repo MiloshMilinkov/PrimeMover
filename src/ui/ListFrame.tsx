@@ -9,7 +9,7 @@ export function ListFrame({ header, label, inSheet, children }: { header: ReactN
   if (inSheet)
     return (
       <div>
-        <div className="sticky top-0 z-10 -mx-4 bg-vitrine/95 px-4 pb-3 backdrop-blur">{header}</div>
+        <div className="[@media(min-height:560px)]:sticky top-0 z-10 -mx-4 bg-vitrine/95 px-4 pb-3 backdrop-blur">{header}</div>
         <nav aria-label={label} className="-mx-2 pb-3">
           {children}
         </nav>
@@ -18,7 +18,7 @@ export function ListFrame({ header, label, inSheet, children }: { header: ReactN
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-4 pb-3">{header}</div>
-      <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
+      <nav aria-label={label} className="min-h-0 flex-1 scroll-pt-9 overflow-y-auto overscroll-contain px-2 pb-3">
         {children}
       </nav>
     </div>

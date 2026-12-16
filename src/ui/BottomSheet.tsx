@@ -1,7 +1,8 @@
 import { animate, motion, useDragControls, useMotionValue, type PanInfo } from 'framer-motion';
 import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { useT } from '../i18n';
-import { useWindowSize } from './layout';
+import { REDUCED_MOTION_QUERY } from './breakpoints';
+import { useMediaQuery, useWindowSize } from './layout';
 
 export type Snap = 'peek' | 'half' | 'full';
 const SNAPS: Snap[] = ['peek', 'half', 'full'];
@@ -14,12 +15,14 @@ const SPRING = { type: 'spring', stiffness: 380, damping: 38 } as const;
  */
 export function BottomSheet({
   header,
+  pageKey,
   children,
   peek,
   request,
   onCoverChange,
 }: {
   header?: ReactNode;
+  pageKey: string;
   children: ReactNode;
   /** Height of the lowest snap: enough to show the header and what must stay reachable. */
   peek: number;
@@ -29,9 +32,10 @@ export function BottomSheet({
 }) {
   const { height: vh } = useWindowSize();
   const { t } = useT();
+  const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
   const drag = useDragControls();
   const [snap, setSnap] = useState<Snap>(request.snap);
-  const full = Math.round(vh * 0.9);
+  const full = Math.min(Math.round(vh * 0.9), vh - 58);
   const heights: Record<Snap, number> = { peek, half: Math.round(vh * 0.52), full };
   const cover = heights[snap];
   const y = useMotionValue(full - cover);
@@ -45,21 +49,23 @@ export function BottomSheet({
 
   useEffect(() => {
     onCoverChange?.(cover);
+    if (reduced) return y.jump(full - cover);
     const controls = animate(y, full - cover, SPRING);
     return () => controls.stop();
-  }, [cover, full, y, onCoverChange]);
+  }, [cover, full, y, onCoverChange, reduced]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const visible = full - y.get() - info.velocity.y * 0.15;
     const nearest = SNAPS.reduce((a, b) => (Math.abs(heights[a] - visible) < Math.abs(heights[b] - visible) ? a : b));
     // Animate even when the snap is unchanged (a short drag springs back).
-    if (nearest === snap) animate(y, full - heights[nearest], SPRING);
+    if (reduced) y.jump(full - heights[nearest]);
+    if (nearest === snap && !reduced) animate(y, full - heights[nearest], SPRING);
     else setSnap(nearest);
   };
 
   // Drag from the strip, but let its buttons and links be tapped.
   const startDrag = (e: PointerEvent) => {
-    if (!(e.target as HTMLElement).closest('button, a, input')) drag.start(e);
+    if (!(e.target as HTMLElement).closest('a, input')) drag.start(e);
   };
 
   return (
@@ -71,7 +77,7 @@ export function BottomSheet({
       dragControls={drag}
       dragListener={false}
       dragConstraints={{ top: 0, bottom: full - peek }}
-      dragElastic={0.06}
+      dragElastic={reduced ? 0 : 0.06}
       dragMomentum={false}
       onDragEnd={onDragEnd}
     >
@@ -86,7 +92,17 @@ export function BottomSheet({
         </button>
         {header}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(16px,env(safe-area-inset-bottom))]">{children}</div>
+      {/* Scroll only the visible portion so focus, sources and the footer stay reachable. */}
+      <div
+        key={pageKey}
+        style={{ marginBottom: full - cover }}
+        onFocusCapture={(event) => {
+          if (snap === 'peek' && event.target.matches(':focus-visible')) setSnap('full');
+        }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+      >
+        {children}
+      </div>
     </motion.section>
   );
 }

@@ -8,7 +8,7 @@ import { useEffect, type RefObject } from 'react';
 export function useDismiss(open: boolean, setOpen: (open: boolean) => void, root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: PointerEvent) => {
+    const onDown = (e: Event) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -18,9 +18,11 @@ export function useDismiss(open: boolean, setOpen: (open: boolean) => void, root
       root.current?.querySelector<HTMLElement>('[aria-expanded]')?.focus();
     };
     document.addEventListener('pointerdown', onDown);
+    document.addEventListener('focusin', onDown);
     window.addEventListener('keydown', onKey, { capture: true });
     return () => {
       document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('focusin', onDown);
       window.removeEventListener('keydown', onKey, { capture: true });
     };
   }, [open, setOpen, root]);

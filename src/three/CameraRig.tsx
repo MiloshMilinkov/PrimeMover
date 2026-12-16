@@ -5,7 +5,7 @@ import { Box3, Sphere, type PerspectiveCamera } from 'three';
 import { useViewer } from '../state/viewer';
 import { REDUCED_MOTION_QUERY } from '../ui/breakpoints';
 import { useMediaQuery } from '../ui/layout';
-import { BASE_FOV, PRESETS, presetAngles, TARGET_Y } from './camera';
+import { BASE_FOV, fitPreset, presetAngles, TARGET_Y } from './camera';
 
 export function CameraRig() {
   const ref = useRef<CameraControls>(null);
@@ -19,9 +19,13 @@ export function CameraRig() {
   const reduceMotion = useMediaQuery(REDUCED_MOTION_QUERY);
 
   useEffect(() => {
-    const [x, y, z] = PRESETS[view.preset];
+    // Sample the space only when setting a preset. Resizing must not reset manual zoom.
+    const { top, bottom } = useViewer.getState().insets;
+    const [x, y, z] = fitPreset(view.preset, window.innerHeight, top + bottom);
     ref.current?.setLookAt(x, y, z, 0, TARGET_Y, 0, view.nonce > 0 && !reduceMotion);
-  }, [view, reduceMotion]);
+    // Instant camera changes have no transition event to wake the demand loop.
+    if (reduceMotion) invalidate();
+  }, [view, reduceMotion, invalidate]);
 
   // Frame a set of muscles: turn to the requested side, then fit their bounds.
   useEffect(() => {
@@ -40,7 +44,8 @@ export function CameraRig() {
       controls.rotateTo(azimuth, polar, !reduceMotion);
     }
     controls.fitToSphere(sphere, !reduceMotion);
-  }, [framing, spheres, reduceMotion]);
+    if (reduceMotion) invalidate();
+  }, [framing, spheres, reduceMotion, invalidate]);
 
   // Keep the body centred in the space the panels leave free, at any zoom: the
   // camera describes a larger frame and the canvas shows an off-centre window of it.

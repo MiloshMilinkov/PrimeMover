@@ -18,12 +18,12 @@
     "deploy:redirect": "wrangler deploy --config ops/old-url-redirect/wrangler.jsonc"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
-    "@react-three/postprocessing": "3.2.2",
     "framer-motion": "14.14.0",
     "fuse.js": "7.5.0",
-    "postprocessing": "6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.3",

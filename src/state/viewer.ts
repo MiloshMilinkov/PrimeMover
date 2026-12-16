@@ -1,6 +1,7 @@
 import type { Sphere } from 'three';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { preferenceStorage, savedChoice } from './preferences';
 import { framingIds } from '../data/exercises';
 import type { Exercise, MuscleId, MuscleLayer } from '../data/schema';
 import { DESKTOP_QUERY } from '../ui/breakpoints';
@@ -126,7 +127,12 @@ export const useViewer = create<ViewerState>()(
     }),
     {
       name: 'hwm.viewer',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(preferenceStorage),
+      merge: (saved, current) => ({
+        ...current,
+        quality: savedChoice(saved, 'quality', ['high', 'low'] as const, current.quality),
+        body: savedChoice(saved, 'body', ['male', 'female'] as const, current.body),
+      }),
       partialize: (s) => ({ quality: s.quality, body: s.body }),
     },
   ),

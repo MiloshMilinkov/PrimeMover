@@ -28,7 +28,7 @@ function BodySwitch() {
         type="button"
         onClick={() => setBody(other.value)}
         aria-label={t('Body: {current}. Switch to {other}', { current: t(current.label), other: t(other.label) })}
-        className="pill glass md:hidden"
+        className="pill glass max-[400px]:px-2 md:hidden"
       >
         {t(current.label)}
       </button>
@@ -42,18 +42,18 @@ export function TopBar({ ref, children }: { ref?: Ref<HTMLElement>; children?: R
   const goTo = useViewer((s) => s.goTo);
 
   return (
-    <header ref={ref} className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 px-4 pt-3 md:px-6 md:pt-4">
+    <header ref={ref} className="pointer-events-none absolute inset-x-0 top-0 z-20 has-[[role=dialog]]:z-40 flex flex-col gap-2 px-3 pt-3 max-[359px]:px-1.5 md:px-6 md:pt-4">
       <div className="flex items-center justify-between gap-2">
         {/* Phones show only the icon, to leave room for the controls. */}
-        <Link to="/" aria-label="Prime Mover" className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-md text-ivory">
-          <img src="/favicon.svg" alt="" width={28} height={28} className="sm:hidden" />
+        <Link to="/" className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-md text-ivory">
+          <img src="/favicon.svg" alt="Prime Mover" width={28} height={28} className="sm:hidden" />
           <span className="hidden items-baseline gap-2 sm:flex">
             <span className="text-[17px] font-semibold tracking-[-0.01em]">Prime Mover</span>
-            <span className="latin hidden text-[15px] text-fog md:inline">{t('the anatomy of every exercise')}</span>
+            <span className="latin hidden text-[15px] text-fog min-[900px]:inline">{t('the anatomy of every exercise')}</span>
           </span>
         </Link>
 
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2 max-[400px]:gap-1">
           <BodySwitch />
           <nav aria-label={t('Camera view')} className="glass flex items-center gap-0.5 rounded-pill p-1">
             {VIEWS.map((v) => (
@@ -62,7 +62,7 @@ export function TopBar({ ref, children }: { ref?: Ref<HTMLElement>; children?: R
                 type="button"
                 onClick={() => goTo(v.value)}
                 aria-keyshortcuts={v.key}
-                className="rounded-control px-2.5 py-1.5 text-[13px] font-medium text-fog transition-colors hover:bg-hairline hover:text-ivory md:py-1"
+                className="rounded-control px-2.5 py-1.5 max-[400px]:px-1.5 max-[359px]:px-1 text-[13px] font-medium text-fog transition-colors hover:bg-hairline hover:text-ivory md:py-1"
               >
                 {t(v.label)}
               </button>

@@ -70,14 +70,14 @@ export function Welcome({ compact = false, onBrowse }: { compact?: boolean; onBr
   if (compact)
     return (
       <div className="flex flex-col gap-5">
-        <QuickPicks />
+        <QuickPicks onBrowse={onBrowse} />
       </div>
     );
 
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em]">{t('See which muscles do the work')}</h2>
+        <h1 className="panel-title">{t('See which muscles do the work')}</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-ivory/85">
           {t(
             'Pick an exercise and the body lights up the muscles it uses, how hard each one works, and the research behind it. Click any muscle on the body to learn about it.',

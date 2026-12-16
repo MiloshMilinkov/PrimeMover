@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useViewer } from '../state/viewer';
 
 export const RAIL_WIDTH = 300;
 export const PANEL_WIDTH = 380;
 /** Lowest mobile-sheet height while browsing: tabs, search and the result count stay visible. */
-export const SHEET_PEEK_BROWSE = 156;
+export const SHEET_PEEK_BROWSE = 164;
 /** Lowest mobile-sheet height on an exercise or muscle: the back button and the name. */
-export const SHEET_PEEK_DETAIL = 84;
+export const SHEET_PEEK_DETAIL = 104;
 
 export function useMediaQuery(query: string) {
   const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
@@ -59,13 +59,14 @@ export function useInsetTracking(minBottom = 0) {
 
   // Ref callbacks are cached per edge, so they reach the latest measure through a ref.
   const measureRef = useRef(measure);
-  useEffect(() => {
+  useLayoutEffect(() => {
     measureRef.current = measure;
     measure();
   }, [measure]);
 
   useEffect(() => {
     const run = () => measureRef.current();
+    if (typeof ResizeObserver === 'undefined') return;
     observer.current = new ResizeObserver(run);
     for (const el of nodes.current.values()) observer.current.observe(el);
     window.addEventListener('resize', run);

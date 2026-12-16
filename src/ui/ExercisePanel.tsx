@@ -10,8 +10,11 @@ import { areasFor } from '../lib/areas';
 import { useT, type Translator } from '../i18n';
 import { capitalise } from '../lib/text';
 import { useViewer } from '../state/viewer';
+import { REDUCED_MOTION_QUERY } from './breakpoints';
 import { RoleSwatch } from './Legend';
 import { usePreviewProps } from './preview';
+
+const scrollBehavior = () => window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'instant' : 'smooth';
 
 /** Order of role groups in the panel: what drives the lift first. */
 const ROLE_ORDER: MuscleRole[] = ['prime', 'lengthening', 'synergist', 'stabilizer'];
@@ -34,8 +37,8 @@ export function TierMeter({ tier }: { tier: Tier }) {
 /** A titled panel section; `divided` draws the hairline above it. */
 export function Section({ title, id, divided = true, children }: { title: string; id?: string; divided?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className={`scroll-mt-4 ${divided ? 'border-t border-hairline pt-4' : ''}`}>
-      <h3 className="mb-2 text-[13px] font-semibold text-ivory">{title}</h3>
+    <section id={id} tabIndex={id ? -1 : undefined} className={`scroll-mt-4 ${divided ? 'border-t border-hairline pt-4' : ''}`}>
+      <h2 className="mb-2 text-[13px] font-semibold text-ivory">{title}</h2>
       {children}
     </section>
   );
@@ -46,7 +49,7 @@ function MuscleRow({ exerciseId, m, focused }: { exerciseId: string; m: MuscleIn
   const preview = usePreviewProps();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    if (focused) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (focused) ref.current?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
   }, [focused]);
   const side = SIDE_LABEL[m.side ?? 'both'];
   return (
@@ -113,24 +116,31 @@ export function ExercisePanel({ exercise: e, focus, titleHidden = false }: { exe
           <li>
             <button
               type="button"
-              onClick={() => document.getElementById('evidence')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              aria-label={t('Evidence: {level}. Jump to sources', { level: t(EVIDENCE_LABEL[e.evidence].title) })}
+              onClick={() => {
+                const evidence = document.getElementById('evidence');
+                evidence?.focus({ preventScroll: true });
+                evidence?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+              }}
+              aria-label={t('Evidence: {level}. Jump to sources', { level: t(EVIDENCE_LABEL[e.evidence].badge) })}
               className="block rounded-full bg-hairline px-2 py-0.5 text-ivory/85 hover:text-ivory"
             >
               {t(EVIDENCE_LABEL[e.evidence].badge)}
             </button>
           </li>
         </ul>
-        <h2 id="exercise-title" className={titleHidden ? 'sr-only' : 'text-[22px] font-semibold leading-tight tracking-[-0.01em]'}>
+        <h1 id="exercise-title" className={titleHidden ? 'sr-only' : 'panel-title'}>
           {t(e.name)}
-        </h2>
+        </h1>
         {/* In another language the English name comes first: many gyms use it. Aliases are English gym terms. */}
         {lang !== 'en' && <p className="mt-1 text-[13px] text-fog">{t('In English: {name}.', { name: e.name })}</p>}
         {e.aliases.length > 0 && <p className="mt-1 text-[13px] text-fog">{t('Also called {names}.', { names: list(e.aliases) })}</p>}
         <p className="mt-3 text-[15px] leading-snug text-ivory/90">{summary(e, tr)}</p>
-        <button type="button" onClick={() => frameExercise(e)} className="btn-secondary mt-3">
-          {t('Frame working muscles')}
-        </button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => frameExercise(e)} className="btn-secondary">
+            {t('Frame working muscles')}
+          </button>
+          {!titleHidden && <Link to="/" className="btn-secondary">{t('Close')}</Link>}
+        </div>
       </header>
 
       {focus && !focusInExercise && (
@@ -161,10 +171,10 @@ export function ExercisePanel({ exercise: e, focus, titleHidden = false }: { exe
             const style = ROLE_BY_NAME[role];
             return (
               <div key={role}>
-                <h4 className="mb-1 flex items-center gap-2 text-[13px] text-fog">
+                <h3 className="mb-1 flex items-center gap-2 text-[13px] text-fog">
                   <RoleSwatch background={patternCss(style)} />
                   {t(style.label)}
-                </h4>
+                </h3>
                 <ul className="-mx-2">
                   {ofRole.map((m) => (
                     <MuscleRow key={`${m.id}/${m.side ?? 'both'}`} exerciseId={e.id} m={m} focused={focus === m.id} />

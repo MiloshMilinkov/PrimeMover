@@ -1,4 +1,4 @@
-import { useGLTF } from '@react-three/drei';
+import type { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
@@ -7,7 +7,7 @@ import { EXERCISE_BY_ID, exercisePath } from '../data/exercises';
 import type { MuscleId } from '../data/schema';
 import { involvementFor } from '../lib/involvement';
 import { computeSlotState } from '../lib/slotState';
-import { useViewer, type Hover, type ModelMeta, type Quality, type BodyType } from '../state/viewer';
+import { useViewer, type Hover, type ModelMeta } from '../state/viewer';
 import {
   createBoneMaterial,
   createBonePickMaterial,
@@ -16,9 +16,6 @@ import {
   createStateTexture,
   decodePick,
 } from './materials';
-
-/** The male body keeps the original file names; other bodies add their name. */
-const modelUrl = (quality: Quality, body: BodyType) => `/models/body-${body === 'male' ? '' : `${body}-`}${quality}.glb`;
 
 /** World-space bounding sphere per muscle id, both sides together. */
 function muscleSpheres(mesh: Mesh, meta: ModelMeta) {
@@ -94,10 +91,7 @@ function prepare(gltf: Gltf) {
 
 const hoverKey = (h: Hover) => (h === null ? '' : h.kind === 'muscle' ? `m${h.slot}` : `b${h.part}`);
 
-export function Body() {
-  const quality = useViewer((s) => s.quality);
-  const body = useViewer((s) => s.body);
-  const gltf = useGLTF(modelUrl(quality, body)) as Gltf;
+export function Body({ gltf }: { gltf: Gltf }) {
   const navigate = useNavigate();
   const gl = useThree((s) => s.gl);
   const get = useThree((s) => s.get);
@@ -151,13 +145,16 @@ export function Body() {
       camera.projectionMatrix.premultiply(pickMatrix);
       const prevTarget = gl.getRenderTarget();
       const prevAlpha = gl.getClearAlpha();
-      gl.setRenderTarget(model.pickTarget);
-      gl.setClearAlpha(0);
-      gl.clear();
-      gl.render(model.pickScene, camera);
-      gl.setRenderTarget(prevTarget);
-      gl.setClearAlpha(prevAlpha);
-      camera.projectionMatrix.copy(saved);
+      try {
+        gl.setRenderTarget(model.pickTarget);
+        gl.setClearAlpha(0);
+        gl.clear();
+        gl.render(model.pickScene, camera);
+      } finally {
+        gl.setRenderTarget(prevTarget);
+        gl.setClearAlpha(prevAlpha);
+        camera.projectionMatrix.copy(saved);
+      }
     };
     const idOf = () => pixel[0] + pixel[1] * 256;
 
@@ -179,9 +176,14 @@ export function Body() {
       if (!inside || Math.hypot(pointer.x - lastPick.x, pointer.y - lastPick.y) < 2) return;
       lastPick = pointer;
       const mine = ++seq;
-      renderPick(pointer.x, pointer.y);
-      await gl.readRenderTargetPixelsAsync(model.pickTarget, 0, 0, 1, 1, pixel);
-      if (mine === seq && inside) setHover(decodePick(idOf()));
+      try {
+        renderPick(pointer.x, pointer.y);
+        await gl.readRenderTargetPixelsAsync(model.pickTarget, 0, 0, 1, 1, pixel);
+        if (mine === seq && inside) setHover(decodePick(idOf()));
+      } catch {
+        // GPU readback can fail if the tab loses its graphics context.
+        if (mine === seq && inside) setHover(null);
+      }
     };
 
     let down: { x: number; y: number } | null = null;
@@ -218,6 +220,9 @@ export function Body() {
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerup', onUp);
     return () => {
+      inside = false;
+      seq++;
+      setHover(null);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('pointerdown', onDown);
