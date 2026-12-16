@@ -48,7 +48,7 @@ function FilterSelect({ filterKey, label, anyLabel, children }: { filterKey: key
       <select
         value={value ?? ''}
         onChange={(e) => setFilter(filterKey, (e.target.value || null) as ExerciseFilters[typeof filterKey])}
-        className="field !px-2 !py-1.5 !text-[13px]"
+        className="field !px-2 !py-1.5 md:text-[13px]"
       >
         <option value="">{anyLabel}</option>
         {children}
@@ -77,7 +77,7 @@ function ExerciseRow({ e, current, onPick }: { e: Exercise; current: boolean; on
     <li>
       <Link to={`/exercise/${e.id}`} onClick={onPick} aria-current={current ? 'page' : undefined} className="list-item group">
         <span className="block text-[14px] leading-snug">{t(e.name)}</span>
-        <span className="block text-[12px] leading-snug opacity-70">
+        <span className="block text-[12px] leading-snug opacity-85">
           {capitalise(list(mainAreas(e).map((a) => t(a))))}, {list(e.equipment.map((q) => lowerFirst(t(EQUIPMENT_LABEL[q]))))}
         </span>
       </Link>
@@ -107,23 +107,27 @@ export function ExerciseList({ onPick, inSheet = false, top, intro, onSearchFocu
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
           <label className="block min-w-0 flex-1">
-            <span className="sr-only">{t('Search exercises')}</span>
+            <span className="sr-only">{t('Search exercises or muscles')}</span>
             <input
               id="exercise-search"
               type="search"
+              maxLength={120}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={onSearchFocus}
-              placeholder={t('Search exercises or muscles')}
+              placeholder={t('Search exercises')}
               autoComplete="off"
               className="field"
             />
           </label>
           <button
             type="button"
-            onClick={() => setFiltersOpen((o) => !o)}
+            onClick={() => {
+              if (!filtersOpen) onSearchFocus?.();
+              setFiltersOpen((o) => !o);
+            }}
             aria-expanded={filtersOpen}
-            aria-controls="exercise-filters"
+            aria-controls={filtersOpen ? 'exercise-filters' : undefined}
             className={`btn-secondary shrink-0 !px-3 ${filtersOpen ? 'bg-hairline' : ''}`}
           >
             {t('Filters')}
@@ -179,15 +183,15 @@ export function ExerciseList({ onPick, inSheet = false, top, intro, onSearchFocu
 
   return (
     <ListFrame header={header} label={t('Exercises')} inSheet={inSheet}>
-        {!searching && intro && <div className="mb-4 px-2">{intro}</div>}
+        {!searching && !chips.length && intro && <div className="mb-4 px-2">{intro}</div>}
         {results.length === 0 && <p className="px-2 py-3 text-[14px] text-fog">{t('No exercise matches. Try a different name, or clear the filters.')}</p>}
         {sections ? (
           sections.map(({ c, items }) => (
             <section key={c} className="mb-2">
               {/* In the sheet the search header is the sticky part; section titles scroll with the list. */}
-              <h3 className={`px-2 pb-1 pt-2 text-[12px] font-medium text-fog ${inSheet ? '' : 'sticky top-0 z-10 bg-vitrine/85 backdrop-blur'}`}>
+              <h2 className={`px-2 pb-1 pt-2 text-[12px] font-medium text-fog ${inSheet ? '' : 'sticky top-0 z-10 bg-vitrine/85 backdrop-blur'}`}>
                 {t(CATEGORY_LABEL[c])}
-              </h3>
+              </h2>
               <ul>
                 {items.map((e) => (
                   <ExerciseRow key={e.id} e={e} current={e.id === current} onPick={onPick} />

@@ -33,7 +33,7 @@ It also suits physio and sports-science students, coaches writing programmes, an
 ## What's inside
 
 - **128 exercises**: strength, bodyweight, core, Olympic lifts, kettlebell, plyometrics and stretches.
-- **86 muscles** on a full skeleton, built from the BodyParts3D anatomy database, with a **male and a female body** to switch between. The female body is the same anatomy reshaped to typical female proportions (wider pelvis, narrower shoulders, shorter stature), since no open female model with individual muscles exists.
+- **87 muscles** on a full skeleton, built from the BodyParts3D anatomy database, with a **male and a female body** to switch between. The female body uses the same anatomy with proportions adjusted for wider hips, narrower shoulders and shorter stature.
 - **Four roles**: prime mover, synergist, stabilizer and lengthening under load. Each has its own pattern as well as colour, so the roles stay readable for colour-blind viewers.
 - **Three effort tiers** (high, moderate, low) instead of made-up percentages.
 - **English and Serbian** (Latin script). Every exercise, muscle and bone name is translated, and English exercise names still work in the Serbian search.
@@ -60,6 +60,8 @@ Educational only, not medical advice.
 ## Credits
 
 3D anatomy geometry adapted from **BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International** (https://creativecommons.org/licenses/by/4.0/). Changes: selection of muscles and bones, unit and axis conversion, smoothing, decimation, generated muscles, and a landmark warp to typical female proportions for the female body.
+
+Schibsted Grotesk and Newsreader are hosted locally under the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). The production build includes third-party notices in `third-party-licenses.txt`, linked from the footer under **Privacy and credits**.
 
 ## How it was built
 

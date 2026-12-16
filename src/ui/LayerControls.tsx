@@ -25,13 +25,14 @@ export function LayerControls({ className = '' }: { className?: string }) {
   const musclesShown = layerMode !== 'skeleton';
 
   return (
-    <div className={`flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 ${className}`}>
+    <div className={`flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 [&>div]:flex-wrap [&>div]:justify-center [&_button]:max-md:px-2 ${className}`}>
       <Segmented label={t('Layers')} options={MODES} value={layerMode} onChange={setLayerMode} />
-      <span aria-hidden className="mx-1 hidden h-5 w-px bg-hairline-strong sm:block" />
+      <span aria-hidden className="mx-1 hidden h-5 w-px bg-hairline-strong min-[1440px]:block" />
       <Segmented
         label={t('Muscle depth')}
         options={DEPTHS}
         value={depth}
+        disabled={!musclesShown}
         onChange={setDepth}
         className={musclesShown ? '' : 'pointer-events-none opacity-40'}
       />

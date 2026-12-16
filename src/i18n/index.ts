@@ -66,6 +66,7 @@ export function translator(lang: Lang): Translator {
     return fill(count === 1 ? one : other, all);
   };
   const list: Translator['list'] = (items) => {
+    if (!Intl.ListFormat) return items.join(', ');
     if (!listFormats.has(lang)) listFormats.set(lang, new Intl.ListFormat(LIST_LOCALE[lang], { type: 'conjunction' }));
     return listFormats.get(lang)!.format(items);
   };

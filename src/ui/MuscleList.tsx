@@ -36,6 +36,7 @@ export function MuscleList({ onPick, inSheet = false, top, onSearchFocus }: List
         <input
           id="muscle-search"
           type="search"
+          maxLength={120}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={onSearchFocus}
@@ -49,10 +50,10 @@ export function MuscleList({ onPick, inSheet = false, top, onSearchFocus }: List
 
   return (
     <ListFrame header={header} label={t('Muscles')} inSheet={inSheet}>
-        {groups.length === 0 && <p className="px-2 py-3 text-[14px] text-fog">{t('No muscle matches “{query}”. Try another name, or the Latin one.', { query })}</p>}
+        {groups.length === 0 && <p role="status" className="wrap-anywhere px-2 py-3 text-[14px] text-fog">{t('No muscle matches “{query}”. Try another name, or the Latin one.', { query })}</p>}
         {groups.map(({ group, muscles }) => (
           <section key={group} className="mb-2">
-            <h3 className="px-2 pb-1 pt-2 text-[12px] font-medium text-fog">{t(MUSCLE_GROUP_LABEL[group])}</h3>
+            <h2 className="px-2 pb-1 pt-2 text-[12px] font-medium text-fog">{t(MUSCLE_GROUP_LABEL[group])}</h2>
             <ul>
               {muscles.map((m) => (
                 <li key={m.id}>

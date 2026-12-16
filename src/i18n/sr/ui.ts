@@ -4,6 +4,9 @@ export const UI: Record<string, string> = {
   'The 3D model didn’t load.': '3D model se nije učitao.',
   'Check your connection, then reload the page. If it keeps failing, switch to low detail in the settings.':
     'Proverite internet vezu, pa ponovo učitajte stranicu. Ako i dalje ne radi, u podešavanjima izaberite nisku rezoluciju modela.',
+  'Couldn’t load this language. Check your connection and try again.': 'Jezik nije učitan. Proverite internet vezu i pokušajte ponovo.',
+  '3D requires WebGL 2. You can still browse exercises and muscles.': 'Za 3D je potreban WebGL 2. I dalje možete pregledati vežbe i mišiće.',
+  'Something went wrong. Reload to try again.': 'Došlo je do greške. Učitajte stranicu ponovo.',
   Reload: 'Učitaj ponovo',
   'Hide list': 'Sakrij listu',
   Browse: 'Pregledaj',
@@ -19,6 +22,20 @@ export const UI: Record<string, string> = {
   'Expand panel': 'Proširi panel',
   'Educational only, not medical advice.': 'Samo u edukativne svrhe, nije medicinski savet.',
   'Model:': 'Model:',
+  'Privacy and credits': 'Privatnost i zasluge',
+  'Searches and filters stay in this tab. Prime Mover uses no advertising, analytics or tracking cookies. Fonts and models load from this site.':
+    'Pretrage i filteri ostaju u ovoj kartici. Prime Mover ne koristi oglase, analitiku niti kolačiće za praćenje. Fontovi i modeli se učitavaju sa ovog sajta.',
+  'Your browser remembers the theme and language (pm.settings) and the body and model detail (hwm.viewer) in local storage until you clear site data.':
+    'Pregledač čuva temu i jezik (pm.settings), kao i izbor tela i rezoluciju modela (hwm.viewer), u lokalnoj memoriji dok ne obrišete podatke sajta.',
+  'Cloudflare hosts this site. It processes requests, including IP addresses and requested URLs, to deliver and protect the site. URLs can include exercise and muscle names. Hosting logs may record these requests.':
+    'Sajt je na serverima kompanije Cloudflare. Radi prikaza i zaštite sajta, Cloudflare obrađuje zahteve, uključujući IP adrese i tražene URL adrese. Adrese mogu sadržati nazive vežbi i mišića. Zahtevi se mogu beležiti u dnevnicima servera.',
+  'Cloudflare privacy policy': 'Politika privatnosti kompanije Cloudflare',
+  'For privacy questions or requests to access, correct or delete personal data, contact Miloš Milinkov at':
+    'Za pitanja o privatnosti ili zahteve za pristup podacima o ličnosti, njihovu ispravku ili brisanje, pišite Milošu Milinkovu na',
+  'You may also contact your local data protection authority.': 'Možete se obratiti i nadležnom organu za zaštitu podataka o ličnosti.',
+  'The model was simplified and supplemented with generated muscles. Female proportions were adjusted from the male body.':
+    'Model je pojednostavljen i dopunjen generisanim mišićima. Ženske proporcije su prilagođene na osnovu muškog tela.',
+  'Software and font licences': 'Licence softvera i fontova',
   modified: 'izmenjeno',
   'female proportions adjusted from the male body': 'ženske proporcije prilagođene sa muškog tela',
   'Loading the body model': 'Učitavanje modela tela',

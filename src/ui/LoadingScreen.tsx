@@ -1,35 +1,20 @@
-import { useProgress } from '@react-three/drei';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useT } from '../i18n';
+import { useViewer } from '../state/viewer';
 
-/** Progress overlay while the body model downloads and decodes. */
+/** The loader reports file counts, not bytes. Keep the library usable during download and decoding. */
 export function LoadingScreen() {
   const { t } = useT();
-  const { active, progress } = useProgress();
-  const pct = Math.round(progress);
+  const insets = useViewer((s) => s.insets);
   return (
-    <AnimatePresence>
-      {active && (
-        <motion.div
-          key="loading"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.5 } }}
-          className="absolute inset-0 z-40 grid place-items-center bg-vitrine"
-          role="progressbar"
-          aria-label={t('Loading the body model')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={pct}
-        >
-          <div className="w-[min(320px,80vw)]">
-            <p className="latin text-[28px] leading-tight text-ivory">Corpus humanum</p>
-            <p className="mt-1 text-[14px] text-fog">{t('Loading the body model, {pct}%', { pct })}</p>
-            <div className="mt-4 h-px w-full bg-hairline">
-              <div className="h-px bg-ivory transition-[width] duration-300" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      style={{ transform: `translate(calc(-50% + ${(insets.left - insets.right) / 2}px), calc(-50% + ${(insets.top - insets.bottom) / 2}px))` }}
+      className="pointer-events-none absolute left-1/2 top-1/2 w-full max-w-xs"
+      role="status"
+    >
+      <div className="px-4 text-center">
+        <p className="latin hidden text-[28px] md:block leading-tight text-ivory" lang="la">Corpus humanum</p>
+        <p className="mt-1 text-[14px] text-fog motion-safe:animate-pulse">{t('Loading the body model')}</p>
+      </div>
+    </div>
   );
 }

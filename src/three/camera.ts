@@ -11,6 +11,15 @@ export const PRESETS: Record<ViewPreset, [number, number, number]> = {
   side: [DISTANCE, EYE_Y, 0],
 };
 
+/** Allow for the toes in front of the target plane and keep the feet above the controls. */
+export function fitPreset(preset: ViewPreset, height: number, covered: number): [number, number, number] {
+  const [x, y, z] = PRESETS[preset];
+  const available = Math.max(1, height - covered);
+  const distance = (TARGET_Y * height) / (available * Math.tan((BASE_FOV * Math.PI) / 360)) + 0.16;
+  const scale = Math.min(7.9, Math.max(DISTANCE, distance)) / DISTANCE;
+  return [x * scale, y, z * scale];
+}
+
 /** The model side the 'side' preset looks at (+X is the subject's left). One-sided lifts work this side. */
 export const SIDE_PRESET_FACES: ModelSide = 'left';
 

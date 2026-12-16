@@ -26,22 +26,22 @@ export function MobileViewControls({ bottom }: { bottom: number }) {
   useDismiss(open, setOpen, root);
 
   return (
-    <div ref={root} className="absolute right-4 z-20 flex flex-col items-end gap-2" style={{ bottom }}>
-      {open && (
-        <div id={id} role="dialog" aria-label={t('Layers')} className="glass w-[min(340px,calc(100vw-32px))] p-2">
-          <LayerControls />
-        </div>
-      )}
+    <div ref={root} className="absolute right-4 z-20 flex flex-col-reverse items-end gap-2" style={{ bottom }}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         aria-label={t('Layers')}
         className={`glass grid h-11 w-11 place-items-center rounded-full transition-colors ${open ? 'bg-ivory text-vitrine' : 'text-ivory'}`}
       >
         <LayersIcon />
       </button>
+      {open && (
+        <div id={id} role="dialog" aria-label={t('Layers')} className="glass w-[min(340px,calc(100vw-32px))] bg-vitrine p-2">
+          <LayerControls />
+        </div>
+      )}
     </div>
   );
 }

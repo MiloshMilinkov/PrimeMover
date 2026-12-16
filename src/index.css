@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk/index.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
 
 /*
  * Tokens. The interface is monochrome; colour is reserved for muscle-role data
@@ -62,8 +64,8 @@
 }
 
 @theme {
-  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-latin: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-latin: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
 
   --radius-panel: 18px;
   --radius-pill: 14px;
@@ -100,9 +102,28 @@
   button {
     cursor: pointer;
   }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :where(button:enabled, a, summary):active {
+    opacity: 0.8;
+  }
+
+  article, .chip, .list-item {
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer components {
+  .panel-title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
   .glass {
     background: var(--color-plinth);
     border: 1px solid var(--color-hairline);
@@ -110,6 +131,13 @@
     backdrop-filter: blur(18px) saturate(1.2);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
     box-shadow: 0 24px 60px -30px var(--shadow);
+  }
+
+  /* Keep controls legible when the model moves directly behind the glass. */
+  @media (max-width: 767px) {
+    .glass {
+      background-color: color-mix(in srgb, var(--plinth), var(--vitrine) 65%);
+    }
   }
 
   /* Small rounded control on glass (view switcher, toggles). Declared after .glass. */
@@ -167,13 +195,15 @@
   }
   .field:focus {
     border-color: var(--color-hairline-strong);
-    outline: none;
+    outline: 2px solid var(--color-ivory);
+    outline-offset: 2px;
   }
 
   /* A row in the exercise and muscle lists; aria-current marks the open one. */
   .list-item {
     display: block;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
+    scroll-margin-block: 5px;
     padding: 0.375rem 0.5rem;
     color: color-mix(in srgb, var(--color-ivory) 90%, transparent);
     transition: background-color 150ms;
@@ -236,6 +266,9 @@
 
   /* Touch screens: bigger targets for list rows and chips (about 44px tall). */
   @media (pointer: coarse) {
+    .field {
+      font-size: 16px;
+    }
     .list-item {
       padding: 0.625rem 0.625rem;
     }

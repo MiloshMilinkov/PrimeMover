@@ -33,6 +33,19 @@ function GearIcon() {
 export function SettingsMenu() {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const [languageError, setLanguageError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const chooseLanguage = async (value: Lang) => {
+    setLanguageError(false);
+    setLoading(true);
+    try {
+      await changeLanguage(value);
+    } catch {
+      setLanguageError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
   const panelId = useId();
   const root = useRef<HTMLDivElement>(null);
   const theme = useSettings((s) => s.theme);
@@ -55,16 +68,18 @@ export function SettingsMenu() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
         aria-label={t('Display and language')}
         className="pill glass grid h-[34px] w-[34px] place-items-center p-0"
       >
         <GearIcon />
       </button>
       {open && (
-        <div id={panelId} role="dialog" aria-label={t('Display and language')} className="glass absolute right-0 top-11 z-40 flex w-[264px] flex-col gap-4 p-4">
+        <div id={panelId} role="dialog" aria-label={t('Display and language')} className="glass absolute right-0 top-11 z-40 flex max-h-[calc(100dvh-72px)] w-[min(296px,calc(100vw-24px))] overflow-y-auto bg-vitrine flex-col gap-4 p-4">
           {row(t('Theme'), <Segmented label={t('Theme')} options={THEMES} value={theme} onChange={setTheme} className="[&>button]:flex-1" />)}
-          {row(t('Language'), <Segmented label={t('Language')} options={LANGS} value={lang} onChange={(l) => void changeLanguage(l)} className="[&>button]:flex-1" />)}
+          {row(t('Language'), <Segmented label={t('Language')} options={LANGS} value={lang} disabled={loading} onChange={chooseLanguage} className="[&>button]:flex-1" />)}
+          {loading && <progress aria-label={t('Language')} className="h-1 w-full" />}
+          {languageError && <p role="alert" className="text-[13px]">{t('Couldn’t load this language. Check your connection and try again.')}</p>}
           {row(
             t('Model detail'),
             <Segmented label={t('Model detail')} options={QUALITIES} value={quality} onChange={setQuality} className="[&>button]:flex-1" />,

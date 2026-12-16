@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { preferenceStorage, savedChoice } from './preferences';
 
 export type Theme = 'original' | 'light' | 'dark';
 export type Lang = 'en' | 'sr';
@@ -25,7 +26,16 @@ export const useSettings = create<SettingsState>()(
       setTheme: (theme) => set({ theme }),
       setLang: (lang) => set({ lang }),
     }),
-    { name: 'pm.settings', storage: createJSONStorage(() => localStorage), partialize: (s) => ({ theme: s.theme, lang: s.lang }) },
+    {
+      name: 'pm.settings',
+      partialize: (s) => ({ theme: s.theme, lang: s.lang }),
+      storage: createJSONStorage(preferenceStorage),
+      merge: (saved, current) => ({
+        ...current,
+        theme: savedChoice(saved, 'theme', ['original', 'light', 'dark'] as const, current.theme),
+        lang: savedChoice(saved, 'lang', ['en', 'sr'] as const, current.lang),
+      }),
+    },
   ),
 );
 

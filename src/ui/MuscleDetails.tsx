@@ -38,13 +38,13 @@ export function MuscleDetails({ id, titleHidden = false }: { id: MuscleId; title
     <article aria-labelledby="muscle-title" className="flex flex-col gap-4">
       <header>
         {m.parent && <p className="text-[13px] text-fog">{t(m.parent)}</p>}
-        <h2
+        <h1
           id="muscle-title"
-          className={titleHidden ? 'sr-only' : 'text-[22px] font-semibold leading-tight tracking-[-0.01em]'}
+          className={titleHidden ? 'sr-only' : 'panel-title'}
         >
           {t(m.name)}
-        </h2>
-        <p className="latin mt-1 text-[18px] leading-snug text-ivory/80">{m.latinName}</p>
+        </h1>
+        <p lang="la" className="latin mt-1 text-[18px] leading-snug text-ivory/80">{m.latinName}</p>
       </header>
 
       <p className="max-w-[60ch] text-[15px] leading-relaxed text-ivory/90">{t(m.function)}</p>
@@ -104,7 +104,7 @@ function ExercisesFor({ id }: { id: MuscleId }) {
           if (list.length === 0) return null;
           return (
             <div key={role}>
-              <h4 className="mb-1 text-[12px] text-fog">{t(title)}</h4>
+              <h3 className="mb-1 text-[12px] text-fog">{t(title)}</h3>
               <ul className="-mx-2">
                 {list.map(({ e, m }) => (
                   <li key={e.id}>
@@ -122,7 +122,7 @@ function ExercisesFor({ id }: { id: MuscleId }) {
         })}
       </div>
       {uses.length > SHOWN && (
-        <button type="button" onClick={() => setAll((a) => !a)} className="link mt-2 text-[13px] text-fog">
+        <button type="button" onClick={() => setAll((a) => !a)} aria-expanded={all} className="link mt-2 text-[13px] text-fog">
           {all ? t('Show fewer') : t('Show all {n}', { n: uses.length })}
         </button>
       )}
@@ -144,7 +144,7 @@ export function PlateCaption() {
   return (
     <p
       aria-hidden
-      className="latin pointer-events-none absolute z-10 text-[clamp(26px,2.6vw,42px)] leading-[1.08] text-ivory/75"
+      className="latin wrap-anywhere pointer-events-none absolute z-10 text-[clamp(26px,2.6vw,42px)] leading-[1.08] text-ivory/75"
       style={{ left, top: insets.top + 8, maxWidth }}
     >
       {MUSCLE_BY_ID[selected].latinName}
